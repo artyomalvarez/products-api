@@ -24,6 +24,7 @@ azure:
     container-name: ${AZURE_STORAGE_CONTAINER_NAME:product-images}
 
 server:
+  port: ${PORT:8080}
   error:
     include-stacktrace: never
     include-exception: false
