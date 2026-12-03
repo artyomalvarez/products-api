@@ -37,3 +37,7 @@ Motivo: permitir ejecutar y gestionar la API completa junto a PostgreSQL desde D
 [2026-12-03 18:43] [Added] Se implementó la Fase 5 con el adaptador de Azure Blob Storage (`com.azure:azure-storage-blob:12.37.2`, `AzureBlobImageStorageAdapter`, `AzureStorageProperties`, `AzureStorageConfig` con `@Profile("!local")`), servicio `azurite` en `docker-compose.yml`, variables en `.env.example` y `application.yml`, y 6 pruebas unitarias con Mockito (`AzureBlobImageStorageAdapterTest`).
 
 Motivo: almacenar imágenes de productos en un contenedor privado de Azure Blob Storage bajo claves impredecibles (`products/{id}/{uuid}.{ext}`), sirviéndolas mediante proxy desde la API, manteniendo fail-fast en producción si falta la cadena de conexión y permitiendo pruebas locales con el emulador Azurite.
+
+[2026-12-03 18:51] [Added] Se completaron las Fases 6, 8 y 9 en la rama `feat/ci-cd-docs`: auditoría de secretos en el historial Git, `server.port: ${PORT:8080}` en `application.yml` para compatibilidad con Azure App Service, workflow CI/CD en `.github/workflows/ci-cd.yml` (build, verify y deploy a `main` con `azure/webapps-deploy@v3`), y `README.md` completo con diagramas Mermaid (Arquitectura Hexagonal e infraestructura Azure), endpoints, variables de entorno y alcance de seguridad.
+
+Motivo: automatizar la integración y despliegue continuo hacia Azure App Service sin exponer credenciales en el repositorio y documentar la arquitectura y operación completa del proyecto.
