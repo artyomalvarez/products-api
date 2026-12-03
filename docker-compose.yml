@@ -16,5 +16,19 @@ services:
       timeout: 5s
       retries: 10
 
+  api:
+    build: .
+    container_name: productos-api-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-local}
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-productos_db}
+      DB_USER: ${POSTGRES_USER:-productos_user}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-productos_local_dev}
+    ports:
+      - "8080:8080"
+
 volumes:
   postgres_data:

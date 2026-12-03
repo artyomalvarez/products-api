@@ -29,3 +29,7 @@ Motivo: evitar fallbacks silenciosos a almacenamiento en memoria en producción,
 [2026-12-03 18:16] [Changed] Se versionaron y tradujeron al español las rutas REST y la documentación Swagger (`ProductController`, `ProductResponse`, `OpenApiConfig`, `application.yml`, `ProductControllerTest`, `ProductosApiApplicationTests`): ruta base `/api/v1/productos`, subrecurso `/api/v1/productos/{id}/imagen`, etiqueta `Productos`, descripciones en español y eliminación de `operations-sorter: method` para respetar el orden de declaración en Swagger UI.
 
 Motivo: alinear los endpoints y la presentación de Swagger UI con el formato versionado `/api/v1/...` y el estándar en español solicitado para la entrega sin afectar el dominio ni los casos de uso.
+
+[2026-12-03 18:34] [Added] Se dockerizó la API en la rama `chore/dockerize-api` agregando `Dockerfile` multi-stage (Maven/JDK 21 -> JRE 21 Alpine con usuario no root), `.dockerignore` y el servicio `api` en `docker-compose.yml` conectado a `postgres`.
+
+Motivo: permitir ejecutar y gestionar la API completa junto a PostgreSQL desde Docker Desktop con build reproducible y usuario sin privilegios de root.
