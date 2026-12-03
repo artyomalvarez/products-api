@@ -33,3 +33,7 @@ Motivo: alinear los endpoints y la presentación de Swagger UI con el formato ve
 [2026-12-03 18:34] [Added] Se dockerizó la API en la rama `chore/dockerize-api` agregando `Dockerfile` multi-stage (Maven/JDK 21 -> JRE 21 Alpine con usuario no root), `.dockerignore` y el servicio `api` en `docker-compose.yml` conectado a `postgres`.
 
 Motivo: permitir ejecutar y gestionar la API completa junto a PostgreSQL desde Docker Desktop con build reproducible y usuario sin privilegios de root.
+
+[2026-12-03 18:43] [Added] Se implementó la Fase 5 con el adaptador de Azure Blob Storage (`com.azure:azure-storage-blob:12.37.2`, `AzureBlobImageStorageAdapter`, `AzureStorageProperties`, `AzureStorageConfig` con `@Profile("!local")`), servicio `azurite` en `docker-compose.yml`, variables en `.env.example` y `application.yml`, y 6 pruebas unitarias con Mockito (`AzureBlobImageStorageAdapterTest`).
+
+Motivo: almacenar imágenes de productos en un contenedor privado de Azure Blob Storage bajo claves impredecibles (`products/{id}/{uuid}.{ext}`), sirviéndolas mediante proxy desde la API, manteniendo fail-fast en producción si falta la cadena de conexión y permitiendo pruebas locales con el emulador Azurite.

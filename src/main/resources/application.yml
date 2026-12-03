@@ -18,6 +18,11 @@ spring:
       max-file-size: 5MB
       max-request-size: 6MB
 
+azure:
+  storage:
+    connection-string: ${AZURE_STORAGE_CONNECTION_STRING:}
+    container-name: ${AZURE_STORAGE_CONTAINER_NAME:product-images}
+
 server:
   error:
     include-stacktrace: never
