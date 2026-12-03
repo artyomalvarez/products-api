@@ -16,7 +16,7 @@ spring:
   servlet:
     multipart:
       max-file-size: 5MB
-      max-request-size: 5MB
+      max-request-size: 6MB
 
 server:
   error:
@@ -27,4 +27,3 @@ server:
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
-    operations-sorter: method
