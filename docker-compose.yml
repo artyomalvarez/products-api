@@ -16,19 +16,33 @@ services:
       timeout: 5s
       retries: 10
 
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite:latest
+    container_name: productos-azurite
+    command: "azurite-blob --blobHost 0.0.0.0 --blobPort 10000"
+    ports:
+      - "10000:10000"
+    volumes:
+      - azurite_data:/data
+
   api:
     build: .
     container_name: productos-api-app
     depends_on:
       postgres:
         condition: service_healthy
+      azurite:
+        condition: service_started
     environment:
-      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-local}
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-azure}
       DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-productos_db}
       DB_USER: ${POSTGRES_USER:-productos_user}
       DB_PASSWORD: ${POSTGRES_PASSWORD:-productos_local_dev}
+      AZURE_STORAGE_CONNECTION_STRING: ${AZURE_STORAGE_CONNECTION_STRING:-DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://azurite:10000/devstoreaccount1;}
+      AZURE_STORAGE_CONTAINER_NAME: ${AZURE_STORAGE_CONTAINER_NAME:-product-images}
     ports:
       - "8080:8080"
 
 volumes:
   postgres_data:
+  azurite_data:
