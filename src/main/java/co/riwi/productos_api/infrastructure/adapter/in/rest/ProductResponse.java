@@ -21,7 +21,7 @@ public record ProductResponse(
 
     public static ProductResponse from(Product product) {
         String imageUrl = product.hasImage() && product.getId() != null
-                ? "/api/products/" + product.getId() + "/image"
+                ? "/api/v1/productos/" + product.getId() + "/imagen"
                 : null;
 
         return new ProductResponse(

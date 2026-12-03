@@ -12,8 +12,8 @@ public class OpenApiConfig {
     public OpenAPI productosOpenApi() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("Productos API")
+                        .title("API de Productos")
                         .version("1.0.0")
-                        .description("REST API for product and image management built with Hexagonal Architecture."));
+                        .description("API REST para la gestión de productos e imágenes con Arquitectura Hexagonal."));
     }
 }

@@ -32,8 +32,8 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 @RestController
-@RequestMapping("/api/products")
-@Tag(name = "Products", description = "CRUD operations for products and product images")
+@RequestMapping("/api/v1/productos")
+@Tag(name = "Productos", description = "Gestión de productos e imágenes")
 public class ProductController {
 
     private final ProductUseCase productUseCase;
@@ -45,10 +45,10 @@ public class ProductController {
     }
 
     @PostMapping
-    @Operation(summary = "Create a new product")
+    @Operation(summary = "Crear un producto")
     @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Product created"),
-            @ApiResponse(responseCode = "400", description = "Validation error")
+            @ApiResponse(responseCode = "201", description = "Producto creado"),
+            @ApiResponse(responseCode = "400", description = "Error de validación")
     })
     public ResponseEntity<ProductResponse> create(@Valid @RequestBody CreateProductRequest request) {
         Product created = productUseCase.createProduct(
@@ -57,13 +57,13 @@ public class ProductController {
                 request.price(),
                 request.stock()
         );
-        URI location = URI.create("/api/products/" + created.getId());
+        URI location = URI.create("/api/v1/productos/" + created.getId());
         return ResponseEntity.created(location).body(ProductResponse.from(created));
     }
 
     @GetMapping
-    @Operation(summary = "List all products")
-    @ApiResponse(responseCode = "200", description = "Products retrieved")
+    @Operation(summary = "Listar productos")
+    @ApiResponse(responseCode = "200", description = "Lista de productos obtenida")
     public ResponseEntity<List<ProductResponse>> list() {
         List<ProductResponse> responses = productUseCase.listProducts().stream()
                 .map(ProductResponse::from)
@@ -72,22 +72,22 @@ public class ProductController {
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "Get a product by ID")
+    @Operation(summary = "Obtener producto por ID")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Product found"),
-            @ApiResponse(responseCode = "400", description = "Invalid product ID format"),
-            @ApiResponse(responseCode = "404", description = "Product not found")
+            @ApiResponse(responseCode = "200", description = "Producto encontrado"),
+            @ApiResponse(responseCode = "400", description = "Formato de ID inválido"),
+            @ApiResponse(responseCode = "404", description = "Producto no encontrado")
     })
     public ResponseEntity<ProductResponse> getById(@PathVariable UUID id) {
         return ResponseEntity.ok(ProductResponse.from(productUseCase.getProductById(id)));
     }
 
     @PutMapping("/{id}")
-    @Operation(summary = "Update an existing product")
+    @Operation(summary = "Actualizar producto")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Product updated"),
-            @ApiResponse(responseCode = "400", description = "Validation error"),
-            @ApiResponse(responseCode = "404", description = "Product not found")
+            @ApiResponse(responseCode = "200", description = "Producto actualizado"),
+            @ApiResponse(responseCode = "400", description = "Error de validación"),
+            @ApiResponse(responseCode = "404", description = "Producto no encontrado")
     })
     public ResponseEntity<ProductResponse> update(
             @PathVariable UUID id,
@@ -105,24 +105,24 @@ public class ProductController {
     }
 
     @DeleteMapping("/{id}")
-    @Operation(summary = "Delete a product and its associated image")
+    @Operation(summary = "Eliminar producto y su imagen asociada")
     @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Product deleted"),
-            @ApiResponse(responseCode = "404", description = "Product not found")
+            @ApiResponse(responseCode = "204", description = "Producto eliminado"),
+            @ApiResponse(responseCode = "404", description = "Producto no encontrado")
     })
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
         productUseCase.deleteProduct(id);
         return ResponseEntity.noContent().build();
     }
 
-    @PostMapping(value = "/{id}/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Operation(summary = "Upload an image for a product (JPG, PNG or WebP, max 5 MB)")
+    @PostMapping(value = "/{id}/imagen", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Operation(summary = "Subir imagen (JPG, PNG o WebP, máx. 5 MB)")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Image uploaded"),
-            @ApiResponse(responseCode = "400", description = "Invalid request or empty file"),
-            @ApiResponse(responseCode = "404", description = "Product not found"),
-            @ApiResponse(responseCode = "413", description = "Image exceeds 5 MB limit"),
-            @ApiResponse(responseCode = "415", description = "Unsupported image format")
+            @ApiResponse(responseCode = "200", description = "Imagen subida"),
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida o archivo vacío"),
+            @ApiResponse(responseCode = "404", description = "Producto no encontrado"),
+            @ApiResponse(responseCode = "413", description = "La imagen supera el límite de 5 MB"),
+            @ApiResponse(responseCode = "415", description = "Formato de imagen no permitido")
     })
     public ResponseEntity<ProductResponse> uploadImage(
             @PathVariable UUID id,
@@ -132,11 +132,11 @@ public class ProductController {
         return ResponseEntity.ok(ProductResponse.from(updated));
     }
 
-    @GetMapping("/{id}/image")
-    @Operation(summary = "Download a product image")
+    @GetMapping("/{id}/imagen")
+    @Operation(summary = "Consultar imagen del producto")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Image retrieved"),
-            @ApiResponse(responseCode = "404", description = "Product or image not found")
+            @ApiResponse(responseCode = "200", description = "Imagen obtenida"),
+            @ApiResponse(responseCode = "404", description = "Producto o imagen no encontrados")
     })
     public ResponseEntity<byte[]> getImage(@PathVariable UUID id) {
         StoredImage storedImage = productImageUseCase.getProductImage(id);
@@ -147,14 +147,14 @@ public class ProductController {
                 .body(storedImage.content());
     }
 
-    @PutMapping(value = "/{id}/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Operation(summary = "Replace an existing product image (JPG, PNG or WebP, max 5 MB)")
+    @PutMapping(value = "/{id}/imagen", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Operation(summary = "Reemplazar imagen del producto (JPG, PNG o WebP, máx. 5 MB)")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Image replaced"),
-            @ApiResponse(responseCode = "400", description = "Invalid request or empty file"),
-            @ApiResponse(responseCode = "404", description = "Product not found"),
-            @ApiResponse(responseCode = "413", description = "Image exceeds 5 MB limit"),
-            @ApiResponse(responseCode = "415", description = "Unsupported image format")
+            @ApiResponse(responseCode = "200", description = "Imagen reemplazada"),
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida o archivo vacío"),
+            @ApiResponse(responseCode = "404", description = "Producto no encontrado"),
+            @ApiResponse(responseCode = "413", description = "La imagen supera el límite de 5 MB"),
+            @ApiResponse(responseCode = "415", description = "Formato de imagen no permitido")
     })
     public ResponseEntity<ProductResponse> replaceImage(
             @PathVariable UUID id,
@@ -164,11 +164,11 @@ public class ProductController {
         return ResponseEntity.ok(ProductResponse.from(updated));
     }
 
-    @DeleteMapping("/{id}/image")
-    @Operation(summary = "Delete a product image")
+    @DeleteMapping("/{id}/imagen")
+    @Operation(summary = "Eliminar imagen del producto")
     @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Image deleted"),
-            @ApiResponse(responseCode = "404", description = "Product or image not found")
+            @ApiResponse(responseCode = "204", description = "Imagen eliminada"),
+            @ApiResponse(responseCode = "404", description = "Producto o imagen no encontrados")
     })
     public ResponseEntity<Void> deleteImage(@PathVariable UUID id) {
         productImageUseCase.deleteProductImage(id);

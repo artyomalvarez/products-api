@@ -4,15 +4,15 @@ import co.riwi.productos_api.application.service.ProductService;
 import co.riwi.productos_api.domain.port.out.ImageStoragePort;
 import co.riwi.productos_api.domain.port.out.ProductRepositoryPort;
 import co.riwi.productos_api.infrastructure.adapter.out.storage.InMemoryImageStorageAdapter;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 
 @Configuration
 public class ApplicationConfig {
 
     @Bean
-    @ConditionalOnMissingBean(ImageStoragePort.class)
+    @Profile("local")
     public ImageStoragePort inMemoryImageStoragePort() {
         return new InMemoryImageStorageAdapter();
     }

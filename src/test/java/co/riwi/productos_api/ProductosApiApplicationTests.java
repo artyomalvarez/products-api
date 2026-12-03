@@ -8,10 +8,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@ActiveProfiles("local")
 class ProductosApiApplicationTests {
 
     @Autowired
@@ -21,8 +23,8 @@ class ProductosApiApplicationTests {
     void contextLoadsAndExposesOpenApiContract() throws Exception {
         mockMvc.perform(get("/v3/api-docs"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.info.title").value("Productos API"))
-                .andExpect(jsonPath("$.paths['/api/products']").exists())
-                .andExpect(jsonPath("$.paths['/api/products/{id}/image']").exists());
+                .andExpect(jsonPath("$.info.title").value("API de Productos"))
+                .andExpect(jsonPath("$.paths['/api/v1/productos']").exists())
+                .andExpect(jsonPath("$.paths['/api/v1/productos/{id}/imagen']").exists());
     }
 }

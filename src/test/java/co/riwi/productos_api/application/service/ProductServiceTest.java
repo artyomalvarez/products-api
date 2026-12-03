@@ -319,6 +319,38 @@ class ProductServiceTest {
         verifyNoInteractions(imageStoragePort);
     }
 
+    @Test
+    void deleteProductShouldNotFailWhenStorageDeleteThrows() {
+        UUID id = UUID.randomUUID();
+        String imageKey = "products/" + id + "/photo.png";
+        Product existing = existingProduct(id, imageKey);
+        when(productRepositoryPort.findById(id)).thenReturn(Optional.of(existing));
+        org.mockito.Mockito.doThrow(new RuntimeException("Storage timeout"))
+                .when(imageStoragePort).delete(imageKey);
+
+        productService.deleteProduct(id);
+
+        verify(productRepositoryPort).deleteById(id);
+        verify(imageStoragePort).delete(imageKey);
+    }
+
+    @Test
+    void deleteProductImageShouldNotFailWhenStorageDeleteThrows() {
+        UUID id = UUID.randomUUID();
+        String imageKey = "products/" + id + "/photo.png";
+        Product existing = existingProduct(id, imageKey);
+        when(productRepositoryPort.findById(id)).thenReturn(Optional.of(existing));
+        when(productRepositoryPort.save(existing)).thenReturn(existing);
+        org.mockito.Mockito.doThrow(new RuntimeException("Storage timeout"))
+                .when(imageStoragePort).delete(imageKey);
+
+        productService.deleteProductImage(id);
+
+        assertNull(existing.getImageKey());
+        verify(productRepositoryPort).save(existing);
+        verify(imageStoragePort).delete(imageKey);
+    }
+
     private Product existingProduct(UUID id, String imageKey) {
         return new Product(
                 id,

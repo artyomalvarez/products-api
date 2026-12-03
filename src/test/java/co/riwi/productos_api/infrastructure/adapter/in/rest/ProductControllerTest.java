@@ -61,7 +61,7 @@ class ProductControllerTest {
         when(productUseCase.createProduct("Laptop", "16GB", new BigDecimal("1200.00"), 5))
                 .thenReturn(created);
 
-        mockMvc.perform(post("/api/products")
+        mockMvc.perform(post("/api/v1/productos")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -72,7 +72,7 @@ class ProductControllerTest {
                                 }
                                 """))
                 .andExpect(status().isCreated())
-                .andExpect(header().string("Location", "/api/products/" + id))
+                .andExpect(header().string("Location", "/api/v1/productos/" + id))
                 .andExpect(jsonPath("$.id").value(id.toString()))
                 .andExpect(jsonPath("$.name").value("Laptop"))
                 .andExpect(jsonPath("$.hasImage").value(false))
@@ -81,7 +81,7 @@ class ProductControllerTest {
 
     @Test
     void createShouldReturn400WhenValidationFails() throws Exception {
-        mockMvc.perform(post("/api/products")
+        mockMvc.perform(post("/api/v1/productos")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -102,11 +102,11 @@ class ProductControllerTest {
         UUID id = UUID.randomUUID();
         when(productUseCase.listProducts()).thenReturn(List.of(sampleProduct(id, "products/" + id + "/a.png")));
 
-        mockMvc.perform(get("/api/products"))
+        mockMvc.perform(get("/api/v1/productos"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(id.toString()))
                 .andExpect(jsonPath("$[0].hasImage").value(true))
-                .andExpect(jsonPath("$[0].imageUrl").value("/api/products/" + id + "/image"));
+                .andExpect(jsonPath("$[0].imageUrl").value("/api/v1/productos/" + id + "/imagen"));
     }
 
     @Test
@@ -114,14 +114,14 @@ class ProductControllerTest {
         UUID id = UUID.randomUUID();
         when(productUseCase.getProductById(id)).thenThrow(new ProductNotFoundException(id));
 
-        mockMvc.perform(get("/api/products/{id}", id))
+        mockMvc.perform(get("/api/v1/productos/{id}", id))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404));
     }
 
     @Test
     void getByIdShouldReturn400WhenUuidIsMalformed() throws Exception {
-        mockMvc.perform(get("/api/products/not-a-uuid"))
+        mockMvc.perform(get("/api/v1/productos/not-a-uuid"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400));
     }
@@ -137,7 +137,7 @@ class ProductControllerTest {
                 id, "Laptop Pro", "32GB", new BigDecimal("1800.00"), 8, ProductStatus.INACTIVE
         )).thenReturn(updated);
 
-        mockMvc.perform(put("/api/products/{id}", id)
+        mockMvc.perform(put("/api/v1/productos/{id}", id)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -158,7 +158,7 @@ class ProductControllerTest {
         UUID id = UUID.randomUUID();
         doNothing().when(productUseCase).deleteProduct(id);
 
-        mockMvc.perform(delete("/api/products/{id}", id))
+        mockMvc.perform(delete("/api/v1/productos/{id}", id))
                 .andExpect(status().isNoContent());
     }
 
@@ -170,10 +170,10 @@ class ProductControllerTest {
 
         MockMultipartFile file = new MockMultipartFile("file", "photo.png", "image/png", VALID_PNG);
 
-        mockMvc.perform(multipart("/api/products/{id}/image", id).file(file))
+        mockMvc.perform(multipart("/api/v1/productos/{id}/imagen", id).file(file))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.hasImage").value(true))
-                .andExpect(jsonPath("$.imageUrl").value("/api/products/" + id + "/image"));
+                .andExpect(jsonPath("$.imageUrl").value("/api/v1/productos/" + id + "/imagen"));
     }
 
     @Test
@@ -181,7 +181,7 @@ class ProductControllerTest {
         UUID id = UUID.randomUUID();
         MockMultipartFile spoofed = new MockMultipartFile("file", "evil.png", "image/png", "not-a-png".getBytes());
 
-        mockMvc.perform(multipart("/api/products/{id}/image", id).file(spoofed))
+        mockMvc.perform(multipart("/api/v1/productos/{id}/imagen", id).file(spoofed))
                 .andExpect(status().isUnsupportedMediaType())
                 .andExpect(jsonPath("$.status").value(415));
     }
@@ -193,7 +193,7 @@ class ProductControllerTest {
         System.arraycopy(VALID_PNG, 0, oversized, 0, VALID_PNG.length);
         MockMultipartFile largeFile = new MockMultipartFile("file", "big.png", "image/png", oversized);
 
-        mockMvc.perform(multipart("/api/products/{id}/image", id).file(largeFile))
+        mockMvc.perform(multipart("/api/v1/productos/{id}/imagen", id).file(largeFile))
                 .andExpect(status().is(413))
                 .andExpect(jsonPath("$.status").value(413));
     }
@@ -206,7 +206,7 @@ class ProductControllerTest {
 
         MockMultipartFile file = new MockMultipartFile("file", "new.png", "image/png", VALID_PNG);
 
-        mockMvc.perform(multipart(HttpMethod.PUT, "/api/products/{id}/image", id).file(file))
+        mockMvc.perform(multipart(HttpMethod.PUT, "/api/v1/productos/{id}/imagen", id).file(file))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.hasImage").value(true));
     }
@@ -216,7 +216,7 @@ class ProductControllerTest {
         UUID id = UUID.randomUUID();
         when(productImageUseCase.getProductImage(id)).thenReturn(new StoredImage(VALID_PNG, "image/png"));
 
-        mockMvc.perform(get("/api/products/{id}/image", id))
+        mockMvc.perform(get("/api/v1/productos/{id}/imagen", id))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.IMAGE_PNG))
                 .andExpect(header().string("X-Content-Type-Options", "nosniff"))
@@ -228,7 +228,7 @@ class ProductControllerTest {
         UUID id = UUID.randomUUID();
         when(productImageUseCase.getProductImage(id)).thenThrow(new ProductImageNotFoundException(id));
 
-        mockMvc.perform(get("/api/products/{id}/image", id))
+        mockMvc.perform(get("/api/v1/productos/{id}/imagen", id))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404));
     }
@@ -238,7 +238,7 @@ class ProductControllerTest {
         UUID id = UUID.randomUUID();
         doNothing().when(productImageUseCase).deleteProductImage(id);
 
-        mockMvc.perform(delete("/api/products/{id}/image", id))
+        mockMvc.perform(delete("/api/v1/productos/{id}/imagen", id))
                 .andExpect(status().isNoContent());
     }
 
@@ -247,7 +247,7 @@ class ProductControllerTest {
         UUID id = UUID.randomUUID();
         doThrow(new RuntimeException("Sensitive SQL detail")).when(productUseCase).getProductById(id);
 
-        mockMvc.perform(get("/api/products/{id}", id))
+        mockMvc.perform(get("/api/v1/productos/{id}", id))
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.status").value(500))
                 .andExpect(jsonPath("$.message").value("An unexpected internal error occurred."));

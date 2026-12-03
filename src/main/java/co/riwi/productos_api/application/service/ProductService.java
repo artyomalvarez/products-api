@@ -12,12 +12,16 @@ import co.riwi.productos_api.domain.port.in.ProductImageUseCase;
 import co.riwi.productos_api.domain.port.in.ProductUseCase;
 import co.riwi.productos_api.domain.port.out.ImageStoragePort;
 import co.riwi.productos_api.domain.port.out.ProductRepositoryPort;
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
 public class ProductService implements ProductUseCase, ProductImageUseCase {
+
+    private static final Logger LOGGER = System.getLogger(ProductService.class.getName());
 
     private final ProductRepositoryPort productRepositoryPort;
     private final ImageStoragePort imageStoragePort;
@@ -74,7 +78,7 @@ public class ProductService implements ProductUseCase, ProductImageUseCase {
         productRepositoryPort.deleteById(id);
 
         if (imageKey != null && !imageKey.isBlank()) {
-            imageStoragePort.delete(imageKey);
+            deleteImageBestEffort(imageKey);
         }
     }
 
@@ -107,7 +111,7 @@ public class ProductService implements ProductUseCase, ProductImageUseCase {
         String imageKey = product.getImageKey();
         product.removeImage();
         productRepositoryPort.save(product);
-        imageStoragePort.delete(imageKey);
+        deleteImageBestEffort(imageKey);
     }
 
     private Product storeOrReplaceImage(UUID productId, ProductImage image) {
@@ -125,15 +129,23 @@ public class ProductService implements ProductUseCase, ProductImageUseCase {
             saved = productRepositoryPort.save(product);
         } catch (RuntimeException ex) {
             // Compensate newly uploaded blob if persisting the product fails.
-            imageStoragePort.delete(newImageKey);
+            deleteImageBestEffort(newImageKey);
             throw ex;
         }
 
         if (previousImageKey != null && !previousImageKey.isBlank() && !previousImageKey.equals(newImageKey)) {
-            imageStoragePort.delete(previousImageKey);
+            deleteImageBestEffort(previousImageKey);
         }
 
         return saved;
+    }
+
+    private void deleteImageBestEffort(String imageKey) {
+        try {
+            imageStoragePort.delete(imageKey);
+        } catch (RuntimeException ex) {
+            LOGGER.log(Level.WARNING, "Failed to delete image blob with key: {0}", imageKey);
+        }
     }
 
     private Product findExistingProduct(UUID id) {
