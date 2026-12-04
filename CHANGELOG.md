@@ -41,3 +41,7 @@ Motivo: almacenar imágenes de productos en un contenedor privado de Azure Blob 
 [2026-12-03 18:51] [Added] Se completaron las Fases 6, 8 y 9 en la rama `feat/ci-cd-docs`: auditoría de secretos en el historial Git, `server.port: ${PORT:8080}` en `application.yml` para compatibilidad con Azure App Service, workflow CI/CD en `.github/workflows/ci-cd.yml` (build, verify y deploy a `main` con `azure/webapps-deploy@v3`), y `README.md` completo con diagramas Mermaid (Arquitectura Hexagonal e infraestructura Azure), endpoints, variables de entorno y alcance de seguridad.
 
 Motivo: automatizar la integración y despliegue continuo hacia Azure App Service sin exponer credenciales en el repositorio y documentar la arquitectura y operación completa del proyecto.
+
+[2026-12-03 19:28] [Security] Se actualizó `.gitignore` para excluir perfiles de publicación de Azure (`*.PublishSettings`), certificados/llaves (`*.pfx`, `*.pem`, `*.key`), archivos locales de perfiles (`application-azure.*`, `application-prod.*`) y archivos temporales del emulador Azurite.
+
+Motivo: evitar que credenciales descargadas desde el Portal de Azure o datos locales de Azurite se suban por accidente al repositorio.
