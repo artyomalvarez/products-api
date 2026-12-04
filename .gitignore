@@ -38,6 +38,19 @@ build/
 !.env.example
 application-local.yml
 application-local.properties
+application-azure.yml
+application-azure.properties
+application-prod.yml
+application-prod.properties
+*.PublishSettings
+*.pfx
+*.pem
+*.key
 *.log
 .DS_Store
+
+### Azurite Local Emulator ###
+__blobstorage__/
+__queuestorage__/
+__azurite_db_*__.json
 
